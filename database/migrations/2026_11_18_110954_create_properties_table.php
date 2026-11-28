@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('type', 24);
             $table->decimal('size', 10, 2)->default(0.00);
             $table->decimal('price', 10, 2)->default(0.00);
-            $table->boolean('is_sold')->default(false);
+            #$table->boolean('is_sold')->default(false);
             $table->string('postal', 16);
             $table->string('city', 64);
             $table->string('description', 512);
