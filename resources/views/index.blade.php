@@ -1,18 +1,21 @@
 <x-layout :fluid="true">
     <x-slot:title>
-        GSIA | Property Listings
+        G.S. SIA Realty | Property Listings
     </x-slot:title>
 
     <style>
-        .gsia-hero {
-            background:
-                linear-gradient(135deg, rgba(13, 42, 84, .95), rgba(13, 110, 253, .85)),
-                url('{{ asset('images/hero.jpg') }}') center / cover no-repeat;
-            color: #fff;
-            padding: clamp(2.5rem, 7vw, 5rem) 0;
+        /* Full banner image, shown uncropped (it already contains the headline and contact bar) */
+        .gsia-banner img { display: block; width: 100%; height: auto; }
+
+        /* Search bar: floats over the bottom edge of the banner (tablet and up).
+           The overlap is capped so it never covers the contact bar printed in the image. */
+        .gsia-hero { position: relative; z-index: 2; padding-top: 1rem; }
+        @media (min-width: 576px) {
+            .gsia-hero { padding-top: 0; margin-top: calc(-1 * min(1.2vw, 1.5rem)); }
         }
-        .gsia-hero h1 { font-size: clamp(1.75rem, 5vw, 3rem); letter-spacing: -.02em; }
-        .gsia-hero .lead { font-size: clamp(1rem, 2.5vw, 1.2rem); opacity: .9; }
+        .gsia-search .form-control,
+        .gsia-search .form-select,
+        .gsia-search .btn { min-height: 44px; }
         .gsia-search { max-width: 52rem; }
         .gsia-search .form-control,
         .gsia-search .form-select { border: 0; box-shadow: none; }
@@ -21,20 +24,29 @@
         @media (hover: hover) and (prefers-reduced-motion: no-preference) {
             .gsia-results > .col > a { transition: transform .2s ease; }
             .gsia-results > .col > a:hover { transform: translateY(-4px); }
-            .gsia-results > .col > a:hover .card { box-shadow: 0 .75rem 1.5rem rgba(0, 0, 0, .12) !important; }
+            .gsia-results > .col > a:hover .card { box-shadow: 0 .75rem 1.5rem rgba(120, 60, 0, .18) !important; }
         }
     </style>
 
-    {{-- Hero + search --}}
+    {{-- Banner --}}
+    <div class="gsia-banner">
+        <img src="{{ asset('images/hero.jpg') }}"
+             srcset="{{ asset('hero-640.jpg') }} 640w,
+                     {{ asset('hero-1024.jpg') }} 1024w,
+                     {{ asset('hero.jpg') }} 2048w"
+             sizes="100vw"
+             width="2048" height="758"
+             fetchpriority="high"
+             alt="G.S. SIA Realty: Bridging the gap. Call 0943 451 7110 or email gssiarealty@gmail.com">
+    </div>
+
+    {{-- Search --}}
     <section class="gsia-hero text-center">
         <div class="container">
-            <h1 class="fw-bold mb-3">Find Your Next Property</h1>
-            <p class="lead mx-auto mb-4" style="max-width: 36rem;">
-                Browse the latest GSIA listings, handpicked and ready to view.
-            </p>
+            <h1 class="visually-hidden">Find Your Next Property</h1>
 
             <form method="GET" action="{{ url()->current() }}#results"
-                  class="gsia-search mx-auto bg-white rounded-4 shadow p-2" role="search">
+                  class="gsia-search mx-auto bg-white rounded-4 shadow border p-2" role="search">
                 <div class="row g-2 align-items-center">
                     <div class="col-12 col-md">
                         <label for="q" class="visually-hidden">Search properties</label>
@@ -115,9 +127,8 @@
         @else
             {{-- Default browse sections --}}
             <x-property-section
-                title="New Properties"
+                title="Featured Properties"
                 subtitle="Recently added listings"
-                icon="stars"
                 :properties="$newProperties" />
 
             <x-property-section

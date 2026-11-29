@@ -3,6 +3,26 @@
         {{ $property->name }}
     </x-slot:title>
 
+    <x-slot:head>
+        @php
+            $ogFirst = $property->images->first();
+            $ogImage = $ogFirst ? url($ogFirst->url) : null;
+            $ogDesc  = $property->description
+                ? \Illuminate\Support\Str::limit(strip_tags($property->description), 180)
+                : $property->type . ' in ' . $property->city . ' - PHP ' . number_format($property->price, 0);
+        @endphp
+        <meta name="description" content="{{ $ogDesc }}">
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="G.S. SIA Realty">
+        <meta property="og:title" content="{{ $property->name }} - ₱{{ number_format($property->price, 0) }}">
+        <meta property="og:description" content="{{ $ogDesc }}">
+        <meta property="og:url" content="{{ route('properties.show', $property) }}">
+        @if ($ogImage)
+            <meta property="og:image" content="{{ $ogImage }}">
+            <meta name="twitter:card" content="summary_large_image">
+        @endif
+    </x-slot:head>
+
     @php
         $pricePerSqm = (float) $property->size > 0 ? (float) $property->price / (float) $property->size : null;
         $propertyTypes = ['Residential', 'Commercial', 'Industrial', 'Lot'];
@@ -19,6 +39,50 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <a href="{{ route('home') }}" class="pd-back">&larr; Back to listings</a>
 
+            <div class="d-flex align-items-center gap-2 pd-actions">
+            @unless ($property->status === 'sold')
+                @php
+                    $shareUrl  = route('properties.show', $property);
+                    $shareText = $property->name . ' - ₱' . number_format($property->price, 0) . ' in ' . $property->city;
+                    $su = urlencode($shareUrl);
+                    $sb = urlencode($shareText . ' ' . $shareUrl);
+                @endphp
+                <div class="dropdown pd-share">
+                    <button type="button" id="shareToggle" class="btn btn-outline-dark btn-sm px-3"
+                            data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true"
+                            data-title="{{ $property->name }}" data-text="{{ $shareText }}" data-url="{{ $shareUrl }}">
+                        <i class="bi bi-share" aria-hidden="true"></i><span>Share</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-label="Share this property">
+                        <li>
+                            <a class="dropdown-item" target="_blank" rel="noopener noreferrer"
+                               href="https://www.facebook.com/sharer/sharer.php?u={{ $su }}">
+                                <i class="bi bi-facebook pd-brand-facebook" aria-hidden="true"></i>Facebook
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" target="_blank" rel="noopener noreferrer"
+                               href="https://wa.me/?text={{ $sb }}">
+                                <i class="bi bi-whatsapp pd-brand-whatsapp" aria-hidden="true"></i>WhatsApp
+                            </a>
+                        </li>
+                        <li class="pd-share-viber">
+                            <a class="dropdown-item" rel="noopener noreferrer"
+                               href="viber://forward?text={{ $sb }}">
+                                <i class="bi bi-chat-dots-fill pd-brand-viber" aria-hidden="true"></i>Viber
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <button type="button" class="dropdown-item" id="copyLinkBtn" data-url="{{ $shareUrl }}">
+                                <i class="bi bi-link-45deg" aria-hidden="true"></i><span>Copy link</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <span class="visually-hidden" role="status" aria-live="polite" id="shareStatus"></span>
+            @endunless
+
             @can('level-1')
                 <div class="navbar-brand">
                     <button type="button" class="btn btn-dark btn-sm px-3"
@@ -33,6 +97,7 @@
                     -->
                 </div>
             @endcan
+            </div>
         </div>
 
         @if (session('success'))
@@ -357,4 +422,89 @@
     {{-- MapLibre first, then the page script (public/js/showprop.js) --}}
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
     <script src="{{ asset('js/showprop.js') }}"></script>
+
+    <style>
+        .pd-actions {
+            --pd-brand-facebook: #1877f2;
+            --pd-brand-whatsapp: #1fa855;
+            --pd-brand-viber:    #7360f2;
+        }
+        .pd-actions .navbar-brand { margin: 0; padding: 0; }
+        .pd-actions > .pd-share > .btn,
+        .pd-actions .navbar-brand .btn {
+            min-height: 44px;
+            display: inline-flex; align-items: center; gap: .5rem;
+        }
+        .pd-share .dropdown-menu { min-width: 13rem; padding: .5rem; border-radius: .75rem; }
+        .pd-share .dropdown-item {
+            display: flex; align-items: center; gap: .75rem;
+            min-height: 44px; padding: .5rem .75rem; border-radius: .5rem;
+        }
+        .pd-share .dropdown-item i { font-size: 1.15rem; width: 1.25rem; text-align: center; }
+        .pd-share .dropdown-item:hover,
+        .pd-share .dropdown-item:focus-visible { background: #fff4e3; color: #3b2410; }
+        .pd-brand-facebook { color: var(--pd-brand-facebook); }
+        .pd-brand-whatsapp { color: var(--pd-brand-whatsapp); }
+        .pd-brand-viber    { color: var(--pd-brand-viber); }
+        /* Viber links only work where the app is installed: show on touch devices only */
+        @media (pointer: fine) { .pd-share-viber { display: none; } }
+    </style>
+
+    <script>
+        (function () {
+            var toggle   = document.getElementById('shareToggle');
+            if (!toggle) return;
+            var copyBtn  = document.getElementById('copyLinkBtn');
+            var statusEl = document.getElementById('shareStatus');
+
+            // Phones: go straight to the system share sheet instead of opening the menu
+            var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            if (navigator.share && touch) {
+                toggle.removeAttribute('data-bs-toggle');
+                toggle.removeAttribute('aria-expanded');
+                toggle.removeAttribute('aria-haspopup');
+                toggle.addEventListener('click', function () {
+                    navigator.share({
+                        title: toggle.getAttribute('data-title'),
+                        text:  toggle.getAttribute('data-text'),
+                        url:   toggle.getAttribute('data-url')
+                    }).catch(function () {});
+                });
+            }
+
+            if (!copyBtn) return;
+            copyBtn.addEventListener('click', function () {
+                var url   = copyBtn.getAttribute('data-url');
+                var label = copyBtn.querySelector('span');
+                var icon  = copyBtn.querySelector('i');
+                var oldText = label.textContent, oldIcon = icon.className;
+
+                function done(ok) {
+                    label.textContent = ok ? 'Link copied' : 'Copy failed';
+                    icon.className = ok ? 'bi bi-check2' : 'bi bi-exclamation-circle';
+                    statusEl.textContent = ok ? 'Link copied to clipboard' : 'Could not copy the link';
+                    setTimeout(function () {
+                        if (window.bootstrap) bootstrap.Dropdown.getOrCreateInstance(toggle).hide();
+                        label.textContent = oldText; icon.className = oldIcon;
+                    }, 1200);
+                }
+                function fallback() {
+                    var t = document.createElement('textarea');
+                    t.value = url; t.setAttribute('readonly', '');
+                    t.style.position = 'fixed'; t.style.opacity = '0';
+                    document.body.appendChild(t); t.select();
+                    var ok = false;
+                    try { ok = document.execCommand('copy'); } catch (e) {}
+                    document.body.removeChild(t);
+                    done(ok);
+                }
+
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(url).then(function () { done(true); }, fallback);
+                } else {
+                    fallback();
+                }
+            });
+        })();
+    </script>
 </x-layout>

@@ -69,6 +69,8 @@ Route::post('/properties/{property}/inquiries', [InquiryController::class, 'stor
     ->middleware('throttle:5,1')
     ->name('properties.inquiries.store');
 
+Route::get('/test-500', fn () => abort(500));
+
 # login routes
 Route::view('/login', 'auth.login')->middleware('guest')->name('login');
 Route::post('/login', Login::class)->middleware('guest');
