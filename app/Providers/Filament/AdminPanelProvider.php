@@ -8,6 +8,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -28,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->brandName('GS.Sia Realty Admin')
             ->login()
-            ->topbar(false)                       // brand + user menu move into the sidebar
+            ->topbar(false)
             ->sidebarCollapsibleOnDesktop()
             ->font('Inter')
             ->defaultThemeMode(ThemeMode::Dark)
@@ -36,15 +37,13 @@ class AdminPanelProvider extends PanelProvider
                 'primary' => Color::Blue,
                 'gray'    => Color::Zinc,
             ])
-            ->navigationGroups([                  // controls the order of the sidebar sections
-                NavigationGroup::make('CRM'),
-                NavigationGroup::make('Listings'),
-                NavigationGroup::make('Admin'),
+            ->navigationGroups([
+                NavigationGroup::make('Manage'),
+                NavigationGroup::make('System'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
-            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 \App\Filament\Pages\Dashboard::class,
             ])
@@ -61,6 +60,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+            ])
+            ->navigationItems([
+                NavigationItem::make('Website')
+                    ->url(fn () => route('home'), shouldOpenInNewTab: true)
+                    ->icon('heroicon-o-globe-alt')
+                    ->sort(-3),
             ]);
     }
 }

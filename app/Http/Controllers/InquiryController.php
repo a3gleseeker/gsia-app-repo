@@ -19,7 +19,7 @@ class InquiryController extends Controller
             'message' => ['nullable', 'string'],
         ]);
 
-        Inquiry::create([
+        $inquiry = Inquiry::create([
             'property_id' => $property->id,
             'property_name' => $property->name,
             'name' =>  $val['name'],
@@ -32,7 +32,7 @@ class InquiryController extends Controller
         
         return redirect()
             ->route('properties.show', $property)
-            ->with('success', 'successfully sent, please wait for a response');
+            ->with('success', "Inquiry sent! Your reference number is {$inquiry->reference_number}.");
         
     }
 }

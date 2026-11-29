@@ -8,9 +8,13 @@ use App\Models\Inquiry;
 
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Concerns\LogsActivity;
+
 
 class Property extends Model
-{
+{   
+    use LogsActivity;
+
     protected $fillable = [
         'link',
         'name',

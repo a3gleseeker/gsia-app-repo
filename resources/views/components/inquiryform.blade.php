@@ -42,7 +42,7 @@
 
                     <div class="col-12 col-sm-6">
                         <label for="inq-phone" class="form-label">
-                            Phone <span class="text-muted small">(optional)</span>
+                            Phone
                         </label>
                         <input type="tel" id="inq-phone" name="phone" inputmode="tel" autocomplete="tel"
                                class="form-control @error('phone', 'inquiry') is-invalid @enderror"

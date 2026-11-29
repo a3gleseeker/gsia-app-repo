@@ -9,16 +9,22 @@ use App\Filament\Resources\Properties\Schemas\PropertyForm;
 use App\Filament\Resources\Properties\Tables\PropertiesTable;
 use App\Models\Property;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
 class PropertyResource extends Resource
-{
+{   
+
+    
+
     protected static ?string $model = Property::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|UnitEnum|null $navigationGroup = 'Manage';
+    protected static ?int $navigationSort = 1;  
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-home-modern';
 
     protected static ?string $recordTitleAttribute = 'property_name';
 

@@ -9,6 +9,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Property;
 
+use App\Models\Concerns\LogsActivity;
+
 
 // Fillament plugins or packages
 
@@ -17,6 +19,8 @@ use Fillament\Panel;
 
 class User extends Authenticatable
 {
+    use LogsActivity;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 

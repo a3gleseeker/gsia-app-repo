@@ -2,8 +2,9 @@
 
 namespace App\Filament\Resources\Inquiries\Schemas;
 
-use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
 
 class InquiryForm
@@ -12,20 +13,36 @@ class InquiryForm
     {
         return $schema
             ->components([
-                TextInput::make('property_id')
-                    ->numeric(),
-                TextInput::make('property_name'),
+                TextInput::make('reference_number')
+                    ->label('Reference')
+                    ->disabled(),
+                TextInput::make('property_name')
+                    ->label('Property')
+                    ->disabled(),
                 TextInput::make('name')
-                    ->required(),
-                Textarea::make('message')
-                    ->columnSpanFull(),
+                    ->label('Client name')
+                    ->disabled(),
                 TextInput::make('phone')
-                    ->tel(),
+                    ->disabled(),
                 TextInput::make('email')
                     ->label('Email address')
-                    ->email(),
-                TextInput::make('status')
+                    ->disabled(),
+                Textarea::make('message')
+                    ->disabled()
+                    ->columnSpanFull(),
+
+                Select::make('status')
+                    ->options([
+                        'pending'   => 'Pending',
+                        'scheduled' => 'Scheduled',
+                        'done'      => 'Done',
+                    ])
                     ->required(),
+                Select::make('assigned_to')
+                    ->label('Assigned to')
+                    ->relationship('assignee', 'name')
+                    ->searchable()
+                    ->preload(),
             ]);
     }
 }
