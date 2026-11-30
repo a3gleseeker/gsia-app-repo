@@ -28,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->brandName('GS.Sia Realty Admin')
-            ->login()
+            #->login()
             ->topbar(false)
             ->sidebarCollapsibleOnDesktop()
             ->font('Inter')

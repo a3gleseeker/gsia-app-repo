@@ -15,6 +15,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
+use Illuminate\Database\Eloquent\Model;
+
 class InquiryResource extends Resource
 {
     protected static ?string $model = Inquiry::class;
@@ -54,5 +56,20 @@ class InquiryResource extends Resource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return auth()->user()->isManager();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return auth()->user()->isManager();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return auth()->user()->isManager();
     }
 }

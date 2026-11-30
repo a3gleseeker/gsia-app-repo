@@ -23,6 +23,8 @@ use Filament\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
+use Filament\Actions\ViewAction;
+
 class InquiriesTable
 {
     public static function configure(Table $table): Table
