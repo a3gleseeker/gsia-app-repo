@@ -39,6 +39,7 @@ class PropertiesTable
                     ->color(fn (string $state) => match ($state) {
                         'active' => 'success',
                         'sold'   => 'warning',
+                        'reserved' => 'primary',
                         default  => 'gray',
                     })
                     ->sortable(),

@@ -26,6 +26,12 @@
             .gsia-results > .col > a:hover { transform: translateY(-4px); }
             .gsia-results > .col > a:hover .card { box-shadow: 0 .75rem 1.5rem rgba(120, 60, 0, .18) !important; }
         }
+
+        .gsia-search .filter-row .form-control,
+        .gsia-search .filter-row .form-select {
+            background-color: #f6f6f4;
+            border-radius: .5rem;
+        }
     </style>
 
     {{-- Banner --}}
@@ -76,6 +82,39 @@
                         </button>
                     </div>
                 </div>
+                
+                    {{-- Row 2: location and price range --}}
+                    <div class="row g-2 align-items-center mt-1 pt-2 border-top filter-row">
+                        <div class="col-12 col-md-4">
+                            <label for="city" class="visually-hidden">Location</label>
+                            <select id="city" name="city" class="form-select">
+                                <option value="">All locations</option>
+                                @foreach ($cities as $c)
+                                    <option value="{{ $c }}" @selected($city === $c)>{{ $c }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <label for="min_price" class="visually-hidden">Minimum price</label>
+                            <input type="number" id="min_price" name="min_price" min="0" step="1"
+                                value="{{ $min_price }}" class="form-control"
+                                placeholder="Min price (₱)" inputmode="numeric">
+                        </div>
+
+                        <div class="col-6 col-md-3">
+                            <label for="max_price" class="visually-hidden">Maximum price</label>
+                            <input type="number" id="max_price" name="max_price" min="0" step="1"
+                                value="{{ $max_price }}" class="form-control"
+                                placeholder="Max price (₱)" inputmode="numeric">
+                        </div>
+
+                        <div class="col-12 col-md-2 text-center text-md-start">
+                            @if ($searching)
+                                <a href="{{ url()->current() }}" class="btn btn-link text-secondary px-0">Clear Filters</a>
+                            @endif
+                        </div>
+                    </div>
             </form>
         </div>
     </section>
@@ -97,9 +136,17 @@
                         {{ $results->total() }} {{ Str::plural('result', $results->total()) }}
                         @if ($q !== '') for “{{ $q }}” @endif
                         @if ($type) <span class="badge text-bg-light border text-secondary fw-normal ms-1">{{ $type }}</span> @endif
+                        @if ($city) <span class="badge text-bg-light border text-secondary fw-normal ms-1">{{ $city }}</span> @endif
+                        @if (filled($min_price) || filled($max_price))
+                            <span class="badge text-bg-light border text-secondary fw-normal ms-1">
+                                ₱{{ filled($min_price) ? number_format((float) $min_price) : '0' }}
+                                –
+                                {{ filled($max_price) ? '₱' . number_format((float) $max_price) : 'any' }}
+                            </span>
+                        @endif
                     </h2>
                     <a href="{{ url()->current() }}" class="btn btn-outline-secondary btn-sm align-self-start">
-                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Clear search
+                        <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Clear Filters
                     </a>
                 </div>
 
@@ -118,7 +165,7 @@
                 @else
                     <div class="text-center bg-body-tertiary border rounded-4 py-5 px-3">
                         <i class="bi bi-search display-4 text-secondary" aria-hidden="true"></i>
-                        <h3 class="h5 mt-3">No matching properties</h3>
+                        <h3 class="h5 mt-3">No matching listings</h3>
                         <p class="text-muted">Try a different keyword, or remove the type filter.</p>
                         <a href="{{ url()->current() }}" class="btn btn-primary">Show all listings</a>
                     </div>
@@ -127,12 +174,12 @@
         @else
             {{-- Default browse sections --}}
             <x-property-section
-                title="Featured Properties"
+                title="Featured Listings"
                 subtitle="Recently added listings"
                 :properties="$newProperties" />
 
             <x-property-section
-                title="You May Also Like"
+                title="Might like"
                 subtitle="A random pick from our listings"
                 icon="shuffle"
                 :properties="$randomProperties" />
@@ -140,8 +187,8 @@
             @if ($newProperties->isEmpty() && $randomProperties->isEmpty())
                 <div class="text-center bg-body-tertiary border rounded-4 py-5 px-3">
                     <i class="bi bi-house-door display-4 text-secondary" aria-hidden="true"></i>
-                    <h3 class="h5 mt-3">No properties yet</h3>
-                    <p class="text-muted mb-0">Check back soon, new listings are added regularly.</p>
+                    <h3 class="h5 mt-3">No Property Found</h3>
+                    <p class="text-muted">Try a different keyword, or change your filters.</p>
                 </div>
             @endif
         @endif

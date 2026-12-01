@@ -12,12 +12,10 @@ use App\Models\Property;
 use App\Models\Concerns\LogsActivity;
 
 
-// Fillament plugins or packages
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Panel;
 
-use Fillament\Models\Contracts\FilamentUser;
-use Fillament\Panel;
-
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser
 {
     use LogsActivity;
 

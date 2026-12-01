@@ -36,7 +36,7 @@
                         <label for="inq-email" class="form-label">Email</label>
                         <input type="email" id="inq-email" name="email" autocomplete="email"
                                class="form-control @error('email', 'inquiry') is-invalid @enderror"
-                               value="{{ old('email') }}">
+                               value="{{ old('email') }}" required>
                         @error('email', 'inquiry') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
@@ -46,7 +46,7 @@
                         </label>
                         <input type="tel" id="inq-phone" name="phone" inputmode="tel" autocomplete="tel"
                                class="form-control @error('phone', 'inquiry') is-invalid @enderror"
-                               value="{{ old('phone') }}">
+                               value="{{ old('phone') }}" required>
                         @error('phone', 'inquiry') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 

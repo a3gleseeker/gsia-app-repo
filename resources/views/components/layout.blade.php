@@ -148,10 +148,10 @@
 
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <!--
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Home</a>
                     </li>
-                    <!--
                     <li class="nav-item">
                         <a class="nav-link" href="/">Submit Documents</a>
                     </li>
@@ -165,9 +165,10 @@
                             <a class="nav-link {{ request()->is('adminindex*') ? 'active' : '' }}" href="/admin">Panel</a>
                         </li>
                         @can('level-2')
+                            <!--
                             <li class="nav-item">
                                 <a class="nav-link {{ request()->is('register*') ? 'active' : '' }}" href="/register">New Employee</a>
-                            </li>
+                            </li-->
                         @endcan
                     @endauth
                 </ul>
@@ -178,7 +179,7 @@
                                 type="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="bi bi-person-circle" aria-hidden="true"></i>
                             <span>{{ auth()->user()->name }}</span>
-                            <span class="badge text-bg-primary">{{ auth()->user()->level }}</span>
+                            <!--span class="badge text-bg-primary">{{ auth()->user()->level }}</span-->
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>

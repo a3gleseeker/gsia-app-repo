@@ -13,11 +13,11 @@ class InquiryController extends Controller
     public function store(Request $req, Property $property){
 
         $val = $req->validate([
-            'name' => ['required', 'string', 'max: 64'],
-            'email' => ['nullable', 'string', 'max: 64'],
-            'phone' => ['required', 'string', 'max: 25'],
-            'message' => ['nullable', 'string'],
-        ]);
+            'name'    => ['required', 'string', 'max:64'],
+            'email'   => ['nullable', 'email', 'max:64'],
+            'phone'   => ['required', 'string', 'max:25', 'regex:/^[0-9+\-\s()]{7,25}$/'],
+            'message' => ['nullable', 'string', 'max:2000'],
+        ], ['phone.regex' => 'Please enter a valid phone number.']);
 
         $inquiry = Inquiry::create([
             'property_id' => $property->id,
@@ -32,7 +32,7 @@ class InquiryController extends Controller
         
         return redirect()
             ->route('properties.show', $property)
-            ->with('success', "Inquiry sent! Your reference number is {$inquiry->reference_number}.");
+            ->with('success', "Inquiry sent! Please wait for an email or message response.");
         
     }
 }

@@ -331,7 +331,7 @@
                                     <label for="edit_status" class="form-label">Status</label>
                                     <select id="edit_status" name="status"
                                             class="form-select @error('status') is-invalid @enderror" required>
-                                        @foreach (['active' => 'Active', 'sold' => 'Sold', 'archived' => 'Archived'] as $value => $label)
+                                        @foreach (['active' => 'Active', 'sold' => 'Sold', 'archived' => 'Archived', 'reserved' => 'Reserved'] as $value => $label)
                                             <option value="{{ $value }}"
                                                 {{ old('status', $property->status) === $value ? 'selected' : '' }}>
                                                 {{ $label }}

@@ -36,6 +36,7 @@ class PropertyForm
                         'active'   => 'Active',
                         'sold'     => 'Sold',
                         'archived' => 'Archived',
+                        'reserved' => 'Reserved',
                     ])
                     ->default('active')
                     ->required(),

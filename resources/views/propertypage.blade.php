@@ -138,7 +138,7 @@
                                     <select id="status" name="status"
                                             class="form-select form-select-lg @error('status') is-invalid @enderror"
                                             required>
-                                        @foreach (['active' => 'Active', 'sold' => 'Sold', 'archived' => 'Archived'] as $value => $label)
+                                        @foreach (['active' => 'Active', 'sold' => 'Sold', 'archived' => 'Archived', 'reserved' => 'Reserved'] as $value => $label)
                                             <option value="{{ $value }}" {{ old('status', 'active') === $value ? 'selected' : '' }}>
                                                 {{ $label }}
                                             </option>

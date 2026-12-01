@@ -25,8 +25,13 @@ class PropertyController extends Controller
         $q        = trim((string) $request->query('q', ''));
         $type     = $request->query('type');
         $city     = $request->query('city');
-        $minPrice = $request->query('min_price');
-        $maxPrice = $request->query('max_price');
+
+        $minPrice = is_numeric($request->query('min_price')) ? (float) $request->query('min_price') : null;
+        $maxPrice = is_numeric($request->query('max_price')) ? (float) $request->query('max_price') : null;
+
+        if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice) {
+            [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+        }
 
         $searching = $q !== '' || filled($type) || filled($city)
                 || filled($minPrice) || filled($maxPrice);
@@ -99,7 +104,7 @@ class PropertyController extends Controller
             'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'],
             'latitude'    => ['nullable', 'numeric','between:-90,90', 'required_with:longitude'],
             'longitude'   => ['nullable', 'numeric','between:-180,180', 'required_with:latitude'],
-            'status' => ['required', Rule::in(['active', 'sold', 'archived'])],
+            'status' => ['required', Rule::in(['active', 'sold', 'archived', 'reserved'])],
             
         ], [
             'images.required' => 'Please add at least one image.',
@@ -196,7 +201,7 @@ class PropertyController extends Controller
             'images.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'], // KB = 1 MB
             'latitude'    => ['nullable', 'numeric','between:-90,90', 'required_with:longitude'],
             'longitude'   => ['nullable', 'numeric','between:-180,180', 'required_with:latitude'],
-            'status' => ['required', Rule::in(['active', 'sold', 'archived'])],
+            'status' => ['required', Rule::in(['active', 'sold', 'archived', 'reserved'])],
         ], [
         'images.*.max'   => 'Each image must be 1 MB or smaller.',
         'images.*.image' => 'Each file must be an image.',
