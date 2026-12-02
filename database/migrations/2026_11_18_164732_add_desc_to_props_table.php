@@ -12,9 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('properties', function (Blueprint $table) {
-            $table->text('description')->nullable()->after('name');
+            if (! Schema::hasColumn('properties', 'description')) {
+                $table->text('description')->nullable()->after('name');
+            }
         });
     }
+
 
     /**
      * Reverse the migrations.
