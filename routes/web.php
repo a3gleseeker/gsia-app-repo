@@ -9,15 +9,23 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\InquiryController;
 use App\Http\Controllers\PropertyController;
 use App\Http\Controllers\PropertyImageController;
+use App\Http\Controllers\ConsentController;
 use App\Models\ActivityLog;
 use App\Models\Document;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
+# home page
 Route::get('/', [PropertyController::class, 'index'])->name('home');
 
 Route::get('/properties/{property}', [PropertyController::class, 'show'])
     ->name('properties.show');
+
+Route::post('/consent', [ConsentController::class, 'store'])
+    ->name('consent.store');
+Route::view('/privacy', 'privacy')->name('privacy');
+
+
 
 Route::middleware(['auth', 'can:level-1'])->group(function () {
     Route::get('/list_property', fn () => view('propertypage'))->name('properties.create');

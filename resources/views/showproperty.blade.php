@@ -66,12 +66,6 @@
                                 <i class="bi bi-whatsapp pd-brand-whatsapp" aria-hidden="true"></i>WhatsApp
                             </a>
                         </li>
-                        <li class="pd-share-viber">
-                            <a class="dropdown-item" rel="noopener noreferrer"
-                               href="viber://forward?text={{ $sb }}">
-                                <i class="bi bi-chat-dots-fill pd-brand-viber" aria-hidden="true"></i>Viber
-                            </a>
-                        </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <button type="button" class="dropdown-item" id="copyLinkBtn" data-url="{{ $shareUrl }}">
@@ -202,7 +196,14 @@
                 {{-- Location --}}
                 @if ($property->latitude && $property->longitude)
                     <section class="pd-section">
-                        <h2>Location</h2>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                            <h2 class="mb-0">Location</h2>
+                            <div class="btn-group btn-group-sm map-styles" data-map="map" role="group" aria-label="Map style">
+                                <button type="button" class="btn btn-outline-secondary" data-style="colorful" aria-pressed="false">Colorful</button>
+                                <button type="button" class="btn btn-outline-secondary" data-style="satellite" aria-pressed="false">Satellite</button>
+                                <button type="button" class="btn btn-outline-secondary" data-style="standard" aria-pressed="false">Standard</button>
+                            </div>
+                        </div>
                         <div id="map" class="pd-map"
                              data-lat="{{ $property->latitude }}"
                              data-lng="{{ $property->longitude }}"
@@ -381,7 +382,14 @@
                         </div>
 
                         <div class="pd-group">
-                            <h6>Map location</h6>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <h6 class="mb-0">Map location</h6>
+                                <div class="btn-group btn-group-sm map-styles" data-map="picker" role="group" aria-label="Map style">
+                                    <button type="button" class="btn btn-outline-secondary" data-style="colorful" aria-pressed="false">Colorful</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-style="satellite" aria-pressed="false">Satellite</button>
+                                    <button type="button" class="btn btn-outline-secondary" data-style="standard" aria-pressed="false">Standard</button>
+                                </div>
+                            </div>
                             <p class="text-muted small mb-2">Click the map to place the pin.</p>
                             <div id="picker" style="height: 280px;" class="rounded border"></div>
                             <input type="hidden" name="latitude" id="latitude" value="{{ old('latitude', $property->latitude) }}">
@@ -421,13 +429,87 @@
 
     {{-- MapLibre first, then the page script (public/js/showprop.js) --}}
     <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+    {{-- Map style switch (Colorful / Satellite / Standard), same sources as the post-property page.
+         Runs before showprop.js so it can remember the maps that script creates. --}}
+    <style>
+        @media (pointer: coarse) { .map-styles .btn { min-height: 44px; } }
+    </style>
+    <script>
+        (function () {
+            var Original = maplibregl.Map;
+            var maps = {};
+
+            var raster = function (tiles, attribution) {
+                return {
+                    version: 8,
+                    sources: { base: { type: 'raster', tiles: [tiles], tileSize: 256, attribution: attribution } },
+                    layers: [{ id: 'base', type: 'raster', source: 'base' }]
+                };
+            };
+            var styles = {
+                colorful:  'https://tiles.openfreemap.org/styles/bright',
+                standard:  raster('https://tile.openstreetmap.org/{z}/{x}/{y}.png', '&copy; OpenStreetMap contributors'),
+                satellite: raster('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', 'Imagery &copy; Esri')
+            };
+
+            function setActive(group, name) {
+                group.querySelectorAll('button[data-style]').forEach(function (b) {
+                    var on = b.getAttribute('data-style') === name;
+                    b.classList.toggle('active', on);
+                    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+            }
+
+            // Work out which style a map started with, so the right button looks selected
+            function guess(style) {
+                if (typeof style === 'string') return style.indexOf('openfreemap') > -1 ? 'colorful' : null;
+                var t = style && style.sources && style.sources.base && style.sources.base.tiles;
+                var url = (t && t[0]) || '';
+                if (url.indexOf('arcgisonline') > -1) return 'satellite';
+                if (url.indexOf('openstreetmap') > -1) return 'standard';
+                return null;
+            }
+
+            class TrackedMap extends Original {
+                constructor(options) {
+                    super(options);
+                    var c = options && options.container;
+                    var id = typeof c === 'string' ? c : (c && c.id);
+                    if (!id) return;
+                    maps[id] = this;
+                    var group = document.querySelector('.map-styles[data-map="' + id + '"]');
+                    var name = guess(options.style);
+                    if (group && name) setActive(group, name);
+                }
+            }
+            maplibregl.Map = TrackedMap;
+
+            var groups = document.querySelectorAll('.map-styles');
+
+            // If the map class could not be wrapped, hide the buttons rather than show dead ones
+            if (maplibregl.Map !== TrackedMap) {
+                groups.forEach(function (g) { g.hidden = true; });
+                return;
+            }
+
+            groups.forEach(function (group) {
+                group.addEventListener('click', function (e) {
+                    var btn = e.target.closest('button[data-style]');
+                    var map = maps[group.getAttribute('data-map')];
+                    if (!btn || !map) return;
+                    map.setStyle(styles[btn.getAttribute('data-style')]);
+                    setActive(group, btn.getAttribute('data-style'));
+                });
+            });
+        })();
+    </script>
     <script src="{{ asset('js/showprop.js') }}"></script>
 
     <style>
         .pd-actions {
             --pd-brand-facebook: #1877f2;
             --pd-brand-whatsapp: #1fa855;
-            --pd-brand-viber:    #7360f2;
         }
         .pd-actions .navbar-brand { margin: 0; padding: 0; }
         .pd-actions > .pd-share > .btn,
@@ -445,9 +527,6 @@
         .pd-share .dropdown-item:focus-visible { background: #fff4e3; color: #3b2410; }
         .pd-brand-facebook { color: var(--pd-brand-facebook); }
         .pd-brand-whatsapp { color: var(--pd-brand-whatsapp); }
-        .pd-brand-viber    { color: var(--pd-brand-viber); }
-        /* Viber links only work where the app is installed: show on touch devices only */
-        @media (pointer: fine) { .pd-share-viber { display: none; } }
     </style>
 
     <script>
@@ -457,7 +536,6 @@
             var copyBtn  = document.getElementById('copyLinkBtn');
             var statusEl = document.getElementById('shareStatus');
 
-            // Phones: go straight to the system share sheet instead of opening the menu
             var touch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
             if (navigator.share && touch) {
                 toggle.removeAttribute('data-bs-toggle');

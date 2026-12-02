@@ -24,7 +24,7 @@ class InquiriesByStatus extends ChartWidget
         $colors = [
             'pending'   => '#f59e0b',
             'scheduled' => '#3b82f6',
-            'completed' => '#22c55e',
+            'done' => '#22c55e',
             'cancelled' => '#ef4444',
         ];
 

@@ -130,7 +130,7 @@ class InquiriesTable
                                 'inquiry_id'   => $record->id,
                                 'broker_id'    => $brokerId,
                                 'scheduled_by' => auth()->id(),
-                                'starts_at'    => $start,
+                                'starts_at'    => $start,   
                                 'ends_at'      => $end,
                                 'mode'         => $data['mode'],
                                 'location'     => $data['location'],

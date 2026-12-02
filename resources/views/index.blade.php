@@ -193,4 +193,5 @@
             @endif
         @endif
     </div>
+    <x-consent-banner />
 </x-layout>

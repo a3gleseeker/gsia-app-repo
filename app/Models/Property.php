@@ -62,4 +62,9 @@ class Property extends Model
     public function documents(): BelongsToMany{
         return $this->belongsToMany(Document::class, 'property_document'); 
     }   
+
+    public function scopeListed($query)
+    {
+        return $query->whereIn('status', ['active', 'reserved']);
+    }
 }

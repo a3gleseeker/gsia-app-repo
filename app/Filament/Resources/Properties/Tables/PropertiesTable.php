@@ -26,7 +26,7 @@ class PropertiesTable
                     ->sortable(),
                 TextColumn::make('name')
                     ->searchable(),
-                TextColumn::make('type')
+                TextColumn::make('type')    
                     ->searchable(),
                 TextColumn::make('size')
                     ->numeric()
@@ -65,6 +65,7 @@ class PropertiesTable
                     'active'   => 'Active',
                     'sold'     => 'Sold',
                     'archived' => 'Archived',
+                    'reserved' => 'Reserved',
                 ]),
             ])
             ->recordActions([
@@ -79,7 +80,7 @@ class PropertiesTable
                     ]))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Close'),
-                EditAction::make(),
+                #EditAction::make(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
