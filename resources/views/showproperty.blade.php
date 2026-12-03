@@ -230,12 +230,16 @@
                         Listed {{ $property->created_at->diffForHumans() }}@if ($property->user) by {{ $property->user->name }}@endif
                     </p>
 
-                    @unless ($property->status === 'sold')
-                        <button type="button" class="btn btn-dark pd-inquire"
-                                data-bs-toggle="modal" data-bs-target="#inquiryModal">
-                            Inquire now
-                        </button>
-                    @endunless
+                    @auth
+                    @else
+                        @unless ($property->status === 'sold')
+                            <button type="button" class="btn btn-dark pd-inquire"
+                                    data-bs-toggle="modal" data-bs-target="#inquiryModal">
+                                Inquire now
+                            </button>
+                        @endunless
+                    @endauth
+
 
                 </aside>
             </div>

@@ -15,6 +15,7 @@ class UserSeeder extends Seeder
             ['name' => 'demo_manager',  'email' => 'manager@gsiarealty.test',  'level' => 2, 'status' => 'active'],
             ['name' => 'demo_employee', 'email' => 'employee@gsiarealty.test', 'level' => 1, 'status' => 'active'],
             ['name' => 'demo_inactive', 'email' => 'inactive@gsiarealty.test', 'level' => 1, 'status' => 'inactive'],
+            ['name' => 'joshadmin', 'email' => 'joshe@gsiarealty.test', 'level' => 2, 'status' => 'active'],
         ];
 
         Model::unguarded(function () use ($accounts) {
