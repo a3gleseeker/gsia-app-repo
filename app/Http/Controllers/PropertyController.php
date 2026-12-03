@@ -197,7 +197,6 @@ class PropertyController extends Controller
             'type'        => ['required', 'string', 'max:100'],
             'size'        => ['required', 'numeric', 'min:0'],
             'link'        => ['nullable', 'url', 'max:2048'],
-            'description' => ['nullable', 'string'],
             'images'      => ['nullable', 'array', 'max:10'],
             'images.*'    => ['image', 'mimes:jpg,jpeg,png,webp', 'max:1024'], // KB = 1 MB
             'latitude'    => ['nullable', 'numeric','between:-90,90', 'required_with:longitude'],
