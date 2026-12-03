@@ -96,6 +96,7 @@ class PropertyController extends Controller
         $validated = $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'size'     => ['required', 'numeric', 'min:0'],
+            'description' =>  ['nullable', 'string'],
             'city'     => ['required', 'string', 'max:255'],
             'postal'   => ['required', 'string', 'max:20'],
             'type'     => ['required', 'string', 'max:100'],
